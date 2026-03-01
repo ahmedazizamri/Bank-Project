@@ -1,0 +1,325 @@
+"use strict";
+
+const account1 = {
+  owner: "Mark Shmedtman",
+  movements: [200, 450, -400, 3000, -650, -130, 70, 1300],
+  interestRate: 1.2,
+  pin: 1111,
+};
+
+const account2 = {
+  owner: "Jessica Davis",
+  movements: [5000, 3400, -150, -790, -3210, 1000, 8500, -30],
+  interestRate: 1.5,
+  pin: 2222,
+};
+
+const account3 = {
+  owner: "Park Thomas Williams",
+  movements: [340, -300, -20, 50, 400, -460, 100, -400],
+  interestRate: 0.7,
+  pin: 3333,
+};
+
+const account4 = {
+  owner: "Sarah Smith",
+  movements: [430, 1000, 700, 50, 90],
+  interestRate: 1,
+  pin: 4444,
+};
+
+const accounts = [account1, account2, account3, account4];
+const movementsContainer = document.querySelector(".left");
+const balance = document.querySelector(".amount");
+const AvgIn = document.querySelector(".average-in");
+const AvgOut = document.querySelector(".average-out");
+const Interest = document.querySelector(".average-interest");
+const LogInBtn = document.querySelector(".btn-login");
+const User = document.querySelector(".user");
+const Pin = document.querySelector(".pin");
+const msg = document.querySelector(".welcome");
+const UserTransferredTo = document.querySelector(".transfert-input")
+const AmountTransferred = document.querySelector(".amount-transfert-box-input")
+const AmountLoan = document.querySelector(".amount-loan-box-input")
+const CloseUser = document.querySelector(".close-input")
+const ClosePin = document.querySelector(".pin-input")
+
+// Starting Status :
+movementsContainer.innerHTML = "";
+balance.textContent = "0 €";
+AvgIn.textContent = "0 €";
+AvgOut.textContent = "0 €";
+Interest.textContent = "0 €";
+msg.textContent = "Log In To Get Started";
+/////// Display Movements :::
+const DisplayMovements = function (person) {
+  movementsContainer.innerHTML = "";
+  person.movements.forEach((mov, i) => {
+    let type = mov > 0 ? "deposit" : "withdraw";
+    let html = `
+           <div class="${type}-container">
+            <div class="${type}-info">
+              <span class="${type}"> ${i + 1} ${type}</span>
+              <span>2/22/2026</span>
+            </div>
+
+            <p class="${type}-amount">
+            ${mov} <i class="fa-solid fa-euro-sign"></i>
+            </p>
+          </div>
+       `;
+    movementsContainer.insertAdjacentHTML("afterbegin", html);
+  });
+};
+// Display Balance
+const DisplayBalance = function (person) {
+  balance.textContent = `${person.movements.reduce((acc, ele) => acc + ele, 0)} €`;
+};
+
+//////// UserName functionnality ::
+const DisplayUsername = function (arr) {
+  arr.forEach(
+    (person) =>
+      (person.userName = person.owner
+        .toLowerCase()
+        .split(" ")
+        .map((ele) => ele[0])
+        .join("")),
+  );
+};
+DisplayUsername(accounts);
+// Display Summary
+const DisplaySummary = function (obj) {
+  //Income
+  AvgIn.textContent = `${obj.movements.filter((ele) => ele > 0).reduce((acc, ele) => acc + ele, 0)} €`;
+  //Outcome
+  AvgOut.textContent = `${obj.movements.filter((ele) => ele < 0).reduce((acc, ele) => acc + ele, 0)} €`;
+  //Summary
+  Interest.textContent = `${(obj.movements.reduce((acc, mov) => (mov > 0 ? acc + mov : acc + 0), 0) * obj.interestRate) / 100} €`;
+};
+
+// Log In Functionnality
+LogInBtn.addEventListener("click", function () {
+  if (User.value !== "" && Pin.value !== "") {
+    let client = accounts.find((person) => person.pin === Number(Pin.value));
+    if (client === undefined || client.userName !== User.value) {
+      alert("USER or PIN is incorrect ! Try Again...");
+      User.value=""
+      Pin.value=""
+    }
+    if (client.userName === User.value) {
+      msg.textContent = `Welcome To Your Account, ${client.owner}.`;
+      DisplaySummary(client);
+      DisplayBalance(client);
+      DisplayMovements(client);
+      client.activity = "Active";
+      document.title = `Bank - ${client.owner}`
+    }
+  } else {
+    alert("You Must Fill USER and PIN Inputs");
+  }
+});
+
+////////////////// lecture :::
+
+////////// section ::: data transformation :::
+
+///// with forEach :
+// const arr = [3,1,4,3,2] ;
+// console.log(arr) ;
+
+// const result = [] ;   ////
+
+// arr.forEach((ele)=> result.push(ele*2))
+
+// console.log(result)
+
+///// with map :
+//  const arr = [3,1,4,3,2] ;
+//  console.log(arr)
+
+//  const result = arr.map((ele)=> ele*2)
+//  console.log(result)
+//  const x = arr.map((ele)=>{
+//   return ele*2
+//  })
+
+// const y = arr.map(function(ele){
+//    return ele * 2 ;
+// })
+
+///// second exemple ::
+// const euro = [100,50,10,24]  ;
+// console.log("euro" , euro) ;
+
+// const toTunisianDinar = 3.3 ;
+
+// const dinar = euro.map((money )=> money*toTunisianDinar)
+
+// console.log("dinar" , dinar)
+
+///// with forEach :
+
+// const euro = [100,50,10,24]  ;
+// console.log("euro" , euro) ;
+// const toTunisianDinar = 3.3 ;
+// const dinar = [] ;
+
+// euro.forEach((money)=> dinar.push(money*toTunisianDinar))
+
+//  console.log("dinar" , dinar)
+
+// const user = "Park Thomas Williams"      //// goal ===> ptw
+// console.log(user)
+
+// const userName = user.toLowerCase() ;  ///// Park Thomas Williams
+
+// console.log(userName)
+
+// const userName1 = userName.split(" ")  ////// ['park', 'thomas', 'williams']
+// console.log(userName1)
+
+// const userName2 = userName1.map((nom)=> nom[0]) ///// ["p" , "t" , "w"] ;
+
+// console.log(userName2)
+
+// const result = userName2.join("")
+// console.log(result)
+
+////// chaining /// pipeline :::
+
+//  const user = "Park Thomas Williams"
+// const result = user.toLowerCase().split(" ").map((nom)=> nom[0]).join("")
+// console.log(result)
+
+/////// filter :::
+
+// const x = [3,1,4,3,2] ;
+// console.log(x)
+
+// ///// with forEach :
+
+// const numbersGreaterThanTwo = [] ;
+// x.forEach((num)=> {
+//   if (num > 2){
+//     numbersGreaterThanTwo.push(num)
+//   }
+// })
+
+// console.log(numbersGreaterThanTwo)
+
+////// with filter :::
+
+// const x = [3,1,4,3,2] ;
+// console.log(x)
+
+// const numbersGreaterThanTwo = x.filter((ele)=> ele > 2)
+
+// console.log(numbersGreaterThanTwo)
+
+///////////// reduce ::
+
+// const x = [3,1,4,3,2] ;
+// console.log(x)
+
+///// with forEach ::
+
+// let sum = 0 ;
+
+// x.forEach((ele)=> sum = sum + ele)
+
+// console.log(sum)
+
+////// with reduce ::
+// const x = [3,1,4,3,2] ;
+// console.log(x)
+
+// const sum = x.reduce((acc,ele)=> acc+ele , 0) ;
+// console.log(sum)
+
+////// exemple 2 :
+
+// const x = [3,1,4,3,2] ; //// 72
+// console.log(x)
+
+// const multiple = x.reduce((acc,num)=> num*acc  ,1)
+// console.log(multiple)
+
+/////// exemple 3 :
+
+// const y = [50,300,1000,200,2000,20]  ;
+// console.log(y)
+
+// const max = y.reduce((acc,ele)=>{
+//   if (acc > ele){   ///// 50 ; 300
+//     return acc
+//   } else {
+//     return ele
+//   }
+// },y[0])
+
+// console.log(max)
+
+// const account = [200, 450, -400, 3000, -650, -130, 70, 1300];
+// console.log(account);
+
+// const toTunisianDinar = 3.3;
+/////// sum of deposit on tunisian dinar ...
+
+////// filter / map / reduce ....
+
+// const step1 = account.map((ele)=> ele*toTunisianDinar)
+
+// console.log(step1)
+
+// const step2 = step1.filter((ele)=> ele > 0) ;
+// console.log(step2)  ////[660, 1485, 9900, 231, 4290]
+
+// const step3 = step2.reduce((acc,ele)=> acc + ele ,0) ;
+
+// console.log(step3)
+
+// const result = account
+//   .map((ele) => ele * toTunisianDinar)
+//   .filter((ele) => ele > 0)
+//   .reduce((acc, ele) => acc + ele, 0);
+// console.log(result);
+
+/////////////// find ///////////
+
+////// exemple 1 ::
+
+// const numbers = [10,20,30,40,20] ;
+
+// const result = numbers.find((ele , i)=>{
+
+//   console.log(i+1 ,":",ele)
+//   return ele > 25
+// }  )
+
+// console.log(result)
+
+//// exemple 2 ::::
+
+// const dataBase = [
+//   {
+//     userName : "peter" ,
+//     photo : "picture1" ,
+//     coins : 100
+//   } ,
+
+//     {
+//     userName : "mark" ,
+//     photo : "picture2" ,
+//     coins : 200
+//   } ,
+
+//     {
+//     userName : "sara" ,
+//     photo : "picture3" ,
+//     coins : 300
+//   }
+// ]
+
+// const winner = dataBase.find((person)=> person.coins === 200) ;
+// console.log(winner)
